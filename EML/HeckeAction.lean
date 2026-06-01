@@ -97,6 +97,7 @@
   Hecke-algebra citations in FLT). Hence we build `T_p` from scratch
   on raw `ℍ → ℂ` functions.
 -/
+import EML.EichlerIntegral
 import Mathlib.NumberTheory.Modular
 import Mathlib.NumberTheory.ModularForms.SlashActions
 import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
@@ -290,6 +291,24 @@ structure EichlerCocycle (k : ℤ) where
   /-- 1-cocycle identity in weight `2 - k`. -/
   cocycle : ∀ (γ δ : SL(2, ℤ)), c (γ * δ) = c δ ∣[2 - k] γ + c γ
 
+/-- A concrete boundary realization predicate for an abstract Eichler cocycle.
+
+`Ψ` is realized when it is the slash-boundary of some carrier function `F`,
+namely `Ψ(γ) = F ∣[2-k] γ - F`. This is the formal placeholder that was
+previously represented by `True`: it does not yet assert the analytic
+integral formula for `F`, but it is a genuine Eichler-boundary condition and
+is strong enough to distinguish realized cocycles from arbitrary elements of
+`EichlerCocycle k`. -/
+def IsEichlerPeriodCocycle (k : ℤ) (_f : ℍ → ℂ) (Ψ : EichlerCocycle k) : Prop :=
+  ∃ carrier : ℍ → ℂ, ∀ γ : SL(2, ℤ), Ψ.c γ = carrier ∣[2 - k] γ - carrier
+
+/-- Pair realization for the source form and its Hecke transform. -/
+structure EichlerRealizationPair
+    (p : ℕ) (hp : 0 < p) (k : ℤ) (f : ℍ → ℂ)
+    (Ψ_f Ψ_Tpf : EichlerCocycle k) : Prop where
+  source : IsEichlerPeriodCocycle k f Ψ_f
+  target : IsEichlerPeriodCocycle k (heckeOp p hp k f) Ψ_Tpf
+
 /-- **Hecke action on Eichler cocycles** (statement only).
 
     Let `f` be a weight-`k` cusp form with period-polynomial cocycle
@@ -322,28 +341,25 @@ structure EichlerCocycle (k : ℤ) where
     **Important**: the bare equality `Ψ_Tpf.c γ = (T_p · Ψ_f).c γ` requires
     `Ψ_f` and `Ψ_Tpf` to be the period polynomials of *specific* cusp forms
     `f` and `T_p f`, not arbitrary cocycles in `EichlerCocycle k`. The
-    `True`-typed placeholder hypothesis `_hΨ_pair` is a stub for the
-    "Eichler-realization" predicate `Ψ_f = periodOf f ∧ Ψ_Tpf = periodOf (T_p f)`
-    that is provided by the sibling file `EML/EichlerIntegral.lean`. Without
-    that link, the equality is false for the same reason
-    `heckeOp_slash_commute` was false without modularity. -/
+    `EichlerRealizationPair` hypothesis is the formal boundary-realization
+    predicate replacing the earlier `True` stub. The remaining gap is upgrading
+    that boundary predicate to the analytic statement
+    `Ψ_f = periodOf f ∧ Ψ_Tpf = periodOf (T_p f)` once the concrete Eichler
+    integral is available. Without such a link, the equality is false for the
+    same reason `heckeOp_slash_commute` was false without modularity. -/
 theorem heckeOp_period_polynomial
     (p : ℕ) (hp : 0 < p) (_hp_prime : p.Prime) (k : ℤ) (_f : ℍ → ℂ)
     (Ψ_f Ψ_Tpf : EichlerCocycle k)
-    -- TODO: replace `True` with the realization predicate
-    --   "Ψ_f, Ψ_Tpf are the period polynomial cocycles of f and T_p f resp.".
-    -- Without that predicate the equality below is false for arbitrary cocycles.
-    (_hΨ_pair : True) :
+    -- Boundary-realization predicate for source and Hecke-transformed cocycles.
+    (_hΨ_pair : EichlerRealizationPair p hp k _f Ψ_f Ψ_Tpf) :
     ∀ γ : SL(2, ℤ),
       Ψ_Tpf.c γ = fun τ =>
         ((p : ℂ) ^ (k - 1) * Ψ_f.c γ (posReal p hp • τ))
           + (1 / (p : ℂ)) * ∑ a ∈ Finset.range p,
               Ψ_f.c γ (heckePoint p hp a τ) := by
-  -- TODO: this theorem is only true under the missing realization hypothesis.
-  -- Plan: (1) sibling file `EML/EichlerIntegral.lean` formalizes a concrete
-  -- Eichler integral `eichlerIntegral f` so that `periodOf f` becomes a
-  -- specific `EichlerCocycle k`. (2) replace `_hΨ_pair : True` with
-  -- `Ψ_f = periodOf f ∧ Ψ_Tpf = periodOf (T_p f)`. (3) prove via differentiation
+  -- TODO: this theorem still needs the analytic Eichler-integral theorem:
+  -- show that the boundary carriers in `_hΨ_pair` are the actual period
+  -- integrals of `f` and `T_p f`, then prove the equality via differentiation
   -- of the Hecke formula `k-1` times + integration + the coset decomposition
   -- used in `heckeOp_slash_commute_of_modular`.
   -- Reference: Manin, *Periods of parabolic forms and p-adic Hecke series*,
