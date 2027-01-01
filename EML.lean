@@ -26,6 +26,7 @@ import EML.FDifference
 import EML.SpectralExtraction
 import EML.TwoModeExtraction
 import EML.ThreeModeExtraction
+import EML.NModeExtraction
 import EML.TensorLogSpectral
 import EML.HeckeEulerBridge
 import EML.MultiVar
@@ -40,6 +41,7 @@ import EML.ModularCocycle
 import EML.EtaCocycle
 import EML.SCocycle
 import EML.EichlerIntegral
+import EML.HeckeCosets
 import EML.CocycleCarrier
 import EML.CocycleSheffer
 import EML.ModularBridge

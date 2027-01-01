@@ -41,13 +41,13 @@
           = ((fun σ ↦ eval σ (periodPoly γ₁)) ∣[2−k] γ₂) τ
             + eval τ (periodPoly γ₂).
 
-    This is **proved with 0 `sorry`** from the structural axiom alone.
+    This is proved from the structural axiom alone.
 
   • A polynomial-uniqueness lemma (`periodPoly_eq_of_eval_eq_on_upperHalfPlane`)
     deriving genuine equality of polynomials from agreement on the (infinite)
     upper half plane.
 
-  ## What this file does NOT do (documented `sorry`s)
+  ## What this file does NOT do (documented future interfaces)
 
   • Actually defining the integral `∫_τ^{i∞} f(z)(z−τ)^{k−2} dz`. This needs
     contour-integration / improper-integral infrastructure on the
@@ -215,7 +215,7 @@ Critically, this requires **no** machinery for integration, convergence, or
 even definition of `periodPoly` beyond what `isEichler` provides.
 -/
 
-/-- **Algebraic cocycle property** (function-level form, proved with 0 sorry).
+/-- **Algebraic cocycle property** (function-level form, proved from the structural data).
 
     For any Eichler data and any `γ₁, γ₂ ∈ SL(2, ℤ)`, the period function
     satisfies the 1-cocycle relation
@@ -330,7 +330,7 @@ That is left as future work (`TODO`); see the theorem below.
     This statement is not yet expressible directly because no
     polynomial-slash action `Polynomial ℂ → SL(2,ℤ) → Polynomial ℂ` is
     defined in Mathlib (or in this file). The function-level analog,
-    proved without sorry above as `periodFunction_cocycle`, already
+    proved above as `periodFunction_cocycle`, already
     captures the full mathematical content. -/
 theorem periodPoly_cocycle_polynomial (_γ₁ _γ₂ : SL(2, ℤ)) :
     -- Statement form intentionally omitted; see file-level comments.

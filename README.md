@@ -20,13 +20,13 @@ together with the constant **1**, generates the entire standard repertoire of a 
 
 ## What is formalized
 
-**47 Lean files. 0 sorry across 46 of them; 2 honest `sorry`s in `HeckeAction.lean` (with multi-line `-- TODO:` references to Diamond–Shurman §5.2.1 and Manin 1972).**
+**48 EML Lean files. 0 `sorry`s. The prime Hecke coset/slash theorem is proved; the remaining Eichler-analytic gap is exposed as an explicit interface hypothesis in `HeckeAction.lean`, not a proof placeholder.**
 
-> **2026-05-12 correction**: the originally stated `heckeOp_slash_commute` was false for arbitrary `f` (numerical counter-example: `p=2, k=0, γ=T, f(z)=z², τ=3` gives LHS=297/8 vs RHS=257/8). The corrected statement `heckeOp_slash_commute_of_modular` adds a modularity hypothesis — true, still `sorry` for the coset decomposition. The trivial γ = 1 case (`heckeOp_slash_commute_one`) is now fully proved. See `EML/HeckeAction.lean` "Important correction" block for details.
+> **2026-05-12 correction**: the originally stated `heckeOp_slash_commute` was false for arbitrary `f` (numerical counter-example: `p=2, k=0, γ=T, f(z)=z², τ=3` gives LHS=297/8 vs RHS=257/8). The corrected prime-level statement adds a modularity hypothesis and is now proved from the formal Diamond-Shurman coset decomposition, the real `GL₂(ℝ)⁺` lift, and the slash-sum/coefficient identification. See `EML/HeckeAction.lean` "Important correction" block for details.
 
 ### 🆕 Recent additions (NEW)
 
-The 21 files marked **NEW** below are recent work, all on a single research arc: starting from the anti-diagonal identity `e^x = (F(3x) − F(x) − ln 3) / (F(2x) − F(x) − ln 2) − 1` with `F = exp + log`, building outward through universal cocycle mechanism, modular cocycles, an F-rational grammar, Eichler integrals, Hecke operators, tensor-log generators, and multi-mode spectral projection. The arc bridges elementary function theory and analytic number theory, with all proofs machine-checked.
+The 22 files marked **NEW** below are recent work, all on a single research arc: starting from the anti-diagonal identity `e^x = (F(3x) − F(x) − ln 3) / (F(2x) − F(x) − ln 2) − 1` with `F = exp + log`, building outward through universal cocycle mechanism, modular cocycles, an F-rational grammar, Eichler integrals, Hecke operators, tensor-log generators, and finite-mode spectral projection. The arc bridges elementary function theory and analytic number theory, with all proofs machine-checked.
 
 Companion empirical work (in `/Users/thomasdifiore/`):
 - `eml_sr_experiment.py` — brute-force comparison of EML grammar vs. standard symbolic-regression grammar.
@@ -62,6 +62,11 @@ Local demo:
   weak-prior fits across missingness, outliers, horizon length, spectral gap,
   and decay amplitude. Run with
   `python3 demos/identifiability_phase_diagram.py`.
+- `demos/nmode_world_model_demo.py` — AI/world-model style n-mode test:
+  learns global latent eigenvalues and a shared carrier, then applies the
+  finite Lagrange shift projector from `NModeExtraction.lean`; includes close
+  spectral-gap and carrier-mismatch breaker regimes. Run with
+  `python3 demos/nmode_world_model_demo.py`.
 
 ### Core identities (`Basic.lean`)
 - `exp(x) = eml(x, 1)`
@@ -127,7 +132,7 @@ The search script (`search.py`) is included for reproducibility.
 - Constant witnesses for `e` and `0` include checked K-counts:
   `paper_claim_e_partial` and `paper_claim_zero_partial`.
 
-### F-difference, spectral projection, and F-rational compiler (`FDifference.lean`, `SpectralExtraction.lean`, `TwoModeExtraction.lean`, `ThreeModeExtraction.lean`, `TensorLogSpectral.lean`, `HeckeEulerBridge.lean`, `FRationalCompiler.lean`, `FRationalCompleteness.lean`)
+### F-difference, spectral projection, and F-rational compiler (`FDifference.lean`, `SpectralExtraction.lean`, `TwoModeExtraction.lean`, `ThreeModeExtraction.lean`, `NModeExtraction.lean`, `TensorLogSpectral.lean`, `HeckeEulerBridge.lean`, `FRationalCompiler.lean`, `FRationalCompleteness.lean`)
 - `FDiff(k, x) := F(kx) − F(x) − log(k)` packages the cocycle-cancelled
   dilation difference, with `FDiff_eq_exp_sub`.
 - `exp_nat_mul_eq_FDiff_ladder` extracts the exponential ladder
@@ -142,6 +147,34 @@ The search script (`search.py`) is included for reproducibility.
   corrected differences recover three hidden eigenmodes by applying the
   quadratic annihilator of the other two eigenvalues, with the associated
   third-order annihilating recurrence.
+- `NModeExtraction.lean` proves the finite n-mode extraction theorem: iterated
+  annihilator filters and arbitrary finite shift filters with Kronecker-delta
+  spectral response isolate the selected eigenmode; the Lagrange/Vandermonde
+  response supplies the general separated-eigenvalue denominator, and the
+  normalized observation-level theorem recovers any non-unit target mode from
+  a carrier-augmented finite spectral signal after corrected differencing.
+  It also proves the constructive separated-mode annihilator: choosing the
+  non-target eigenvalues as roots recovers the target mode directly, while
+  shift-invariant additions are formal gauge freedoms and unit eigenmodes are
+  exactly killed by adjacent corrected differences. Dually, the full-spectrum
+  annihilator `∏ᵢ(S − λᵢ)` kills every carrier-corrected finite-mode
+  observation, giving the general n-mode recurrence in factored shift-filter
+  form. The same machinery proves coefficient identifiability: over a fixed
+  separated non-unit spectrum, coefficients depend only on the corrected
+  observable, so gauge-equivalent carriers cannot change the target coefficient.
+  It also identifies the observable kernel: if the corrected observable is
+  identically zero, all separated non-unit coefficients vanish; conversely,
+  changing only unit-eigenvalue coefficients leaves the corrected observable
+  unchanged. Equivalently, for a pairwise separated spectrum, two decompositions
+  have the same corrected observable iff they agree on every listed non-unit
+  coefficient; if all modes are non-unit, the corrected observable determines
+  all listed coefficients. The fixed-point form is also proved: for a pairwise
+  separated finite spectrum, a finite-mode signal is shift-invariant iff all
+  non-unit coefficients vanish. The extracted component is also proved to be a
+  pure shift eigenmode, i.e. it is killed by `S − λ_target`; summing all
+  extracted corrected modes reconstructs the corrected observable, and summing
+  normalized extracted modes reconstructs the original finite spectral signal
+  when all listed modes are non-unit.
 - `TensorLogSpectral.lean` proves the scalar spectral shadow of
   `log(A ⊗ B) = log A ⊗ I + I ⊗ log B`: product/tensor eigenvalues become
   additive log-generator coordinates.
@@ -339,17 +372,82 @@ The natural higher-weight analog of additive cocycles. The cocycle becomes **pol
 - `slash_mul_sub` — abstract slash 1-cocycle identity.
 - `periodFunction_cocycle` and `periodPoly_cocycle_pointwise` — algebraic cocycle property of the period polynomial proved structurally (no integration needed).
 - `polynomial_ext_of_eq_on_upperHalfPlane` — polynomials in `ℂ[X]` are determined by their values on `ℍ` (helper lemma, no Eichler structure needed).
-- TODO (documented in comments only — not `sorry`): actual integral construction `∫_τ^{i∞} f(z)(z-τ)^{k−2} dz` and polynomial-valued slash action.
+- Future interface work: actual integral construction `∫_τ^{i∞} f(z)(z-τ)^{k−2} dz` and polynomial-valued slash action.
 
 #### `HeckeAction.lean` — Hecke operator skeleton *(NEW)*
 
 The bridge from Eichler cocycles to L-functions of cusp forms. Mathlib has **no** Hecke-operator infrastructure (verified by searching all of Mathlib — only "Hecke's bound" on Fourier coefficients is present); this file establishes the framework.
 - `heckeOp p hp k f` — definition of `T_p` in weight `k`.
 - `heckeOp_add`, `heckeOp_smul`, `heckeOp_zero`: linearity. **Proved.**
-- `heckeOp_slash_commute_one`: γ = 1 specialization of the slash-commute property. **Proved** (one line, via `SlashAction.slash_one`).
-- `heckeOp_slash_commute_of_modular`: `T_p` commutes with `∣[k] γ` **on slash-invariant `f`**. The general statement (without modularity) is false — see the inline "Important correction" block for the explicit counter-example. **Stated, 1 honest `sorry`**, with multi-line `-- TODO:` citing Diamond–Shurman §5.2.1 (coset decomposition; ~1–2 weeks of Lean work).
-- `heckeOp_preserves_slash_invariance`: corollary that `T_p` preserves the space of slash-invariant functions. **Proved** (modulo `heckeOp_slash_commute_of_modular`).
-- `heckeOp_period_polynomial`: `T_p` action on Eichler cocycles. The bare statement holds only under the Eichler-realization predicate (currently encoded as a `True`-typed placeholder hypothesis — to be replaced once `EichlerIntegral.lean` provides a concrete realization). **Stated, 1 honest `sorry`**, citing Manin 1972 (~2–4 weeks once the prerequisites land).
+- `HeckeCosets.indexedPrimeRep_leftEquivalent_iff_eq` and `existsUnique_indexedPrimeRep_leftEquivalent_of_prime_det`: direct indexed Diamond-Shurman prime coset decomposition. **Proved.**
+- `heckeOpSlashIndexed`: conceptual slash-sum formula `Σ_i f ∣[k] g_i` over the `p + 1` Hecke representatives.
+- `heckeOpSlashIndexed_eq_heckeOpIndexed`: slash-sum formula equals the coefficient formula defining `T_p`. **Proved.**
+- `indexedHeckeSlashCompatibility_all` and `heckeSlashCompatibility_all`: prime Diamond-Shurman slash compatibility in all integer weights. **Proved.**
+- `heckeOp_slash_commute_of_modular_prime`: `T_p` commutes with `∣[k] γ` **on slash-invariant `f`** for prime `p`. The general statement without modularity remains false — see the inline "Important correction" block for the explicit counter-example. **Proved.**
+- `heckeOp_preserves_slash_invariance_prime`: corollary that prime `T_p` preserves the space of slash-invariant functions. **Proved.**
+- `boundaryEichlerCocycle`, `eichlerDataCocycle`, and `eichlerRealizationPair_of_eichlerData`: bridge the algebraic `EichlerData` period-function cocycle into the Hecke/Eichler interface with the standard cocycle orientation `c(γδ)=c(γ)∣δ+c(δ)`. **Proved.**
+- `EichlerCocycle` zero/add/neg/sub operations, boundary linearity, and `heckeCochainOp_add/sub`: cohomological algebra for period cocycles. **Proved.**
+- `EichlerCohomologous`, `EichlerCohomologousSetoid`, and `EichlerCohomologyClass`: function-valued `H¹` equivalence relation and quotient type; reflexivity, symmetry, transitivity, add/neg/sub compatibility, `AddCommGroup` instances for cocycles and cohomology classes, quotient zero/add/neg/sub operations, class soundness/exactness, scalar representative lemmas, and the boundary characterization `[Ψ]=0 ↔ Ψ` is a boundary. **Proved.**
+- `boundaryEichlerHom` and `EichlerCohomologyClass.eq_zero_iff_boundaryHom_image`: package the Eichler boundary as an additive homomorphism and identify the zero cohomology class with the image of that boundary map. **Proved.**
+- `IsEichlerPeriodCocycle_iff_class_zero`, `eichlerDataCocycle_class_zero`, and `EichlerRealizationPair.source_class_zero/target_class_zero`: realized function-valued period-boundary cocycles are exactly zero classes in this quotient. This formally marks the next nontrivial direction: refine the coefficient module or use a relative/parabolic quotient to retain Manin/Eichler period information. **Proved.**
+- `EichlerBoundaryCondition`, `RelativeEichlerCohomologous`, `RelativeEichlerCohomologyClass`, and `IsAllowedEichlerPeriodCocycle_iff_relative_class_zero`: generic relative/parabolic boundary quotient scaffold. It quotients only by boundaries whose carriers satisfy a chosen additive boundary condition, with an `AddCommGroup` structure, an absolute-specialization theorem, and a forgetful additive hom `RelativeEichlerCohomologyClass.toAbsolute` to the absolute quotient. **Proved.**
+- `EichlerBoundaryCondition.zeroOnly`, `relative_zeroOnly_iff_eq`, and `RelativeEichlerCohomologyClass.zeroOnlyAddEquivCocycle`: the finest relative quotient collapses no nonzero boundary and is additively equivalent to the raw group of Eichler cocycles. Together with `EichlerBoundaryCondition.all`, this brackets the whole relative quotient ladder between cocycles and absolute cohomology. **Proved.**
+- `EichlerBoundaryCondition.Refines`, `RelativeEichlerCohomologyClass.mapOfRefines`, `mapOfRefines_refl`, and `mapOfRefines_trans`: functorial maps between relative quotients when one boundary condition allows fewer carriers than another. This gives a formal comparison calculus for parabolic/relative quotients. **Proved.**
+- `RelativeEichlerCohomologyClass.addEquivOfRefines`: mutual refinement of boundary conditions induces an additive equivalence of the corresponding relative quotients, with proof-irrelevance for the chosen refinement witnesses via `mapOfRefines_congr`. **Proved.**
+- `mapOfRefines_of_eq_zero_iff`, `mapOfRefines_zeroOnly_eq_zero_iff`, and `toAbsolute_of_eq_zero_iff_boundary`: kernel/visibility diagnostics for quotient comparison maps. A representative dies under a coarser quotient exactly when it is a boundary allowed by the coarser boundary condition. **Proved.**
+- `mapOfRefines_of_eq_iff`, `mapOfRefines_zeroOnly_eq_iff`, and `toAbsolute_of_eq_iff_cohomologous`: equality/identification diagnostics for quotient comparison maps. Two representatives become equal under a coarser quotient exactly when they are relatively cohomologous for the coarser boundary condition. **Proved.**
+- `EichlerBoundaryCondition.inf`, `inf_refines_left/right`, `refines_inf`, and `RelativeEichlerCohomologyClass.infToProduct`: meet/intersection of boundary conditions, with an additive map from the common finer quotient into the product of the two coarser relative quotients. This gives a machine-checked way to run two boundary filters or parabolic observers in parallel. **Proved.**
+- `RelativeEichlerCohomologyClass.infCommAddEquiv`, `infZeroOnlyAddEquiv`, and `infAllAddEquiv`: meet commutativity and identity laws promoted from refinement maps to actual additive equivalences of relative quotients. **Proved.**
+- `RelativeEichlerCohomologyClass.infIdemAddEquiv`: meet idempotence `B ∧ B = B` promoted to an additive equivalence of relative quotients. **Proved.**
+- `RelativeEichlerCohomologyClass.infAssocAddEquiv` and `infSupAbsorbAddEquiv`: meet associativity and absorption `B ∧ (B ∨ C) = B` promoted to additive equivalences of relative quotients. **Proved.**
+- `RelativeEichlerCohomologyClass.infToProduct_eq_zero_iff` and `infToProduct_of_eq_zero_iff`: a class in the meet quotient dies under the product observer exactly when both projected observer classes vanish. **Proved.**
+- `RelativeEichlerCohomologyClass.infToProduct_eq_iff` and `infToProduct_of_eq_iff`: equality under the product observer is exactly simultaneous equality after both projected observers. **Proved.**
+- `EichlerBoundaryCondition.sup`, `refines_sup_left/right`, `sup_refines`, `relative_sup_iff_exists_intermediate`, and `RelativeEichlerCohomologyClass.productToSup`: join/sum of boundary conditions, with a quotient-fusion map from two relative quotients into the coarser quotient that kills boundaries allowed by either observer. The relation theorem factors joined equivalence through an intermediate cocycle. **Proved.**
+- `RelativeEichlerCohomologyClass.supCommAddEquiv`, `supZeroOnlyAddEquiv`, and `supAllAddEquiv`: join commutativity, identity, and absorption laws promoted to additive equivalences of relative quotients. **Proved.**
+- `RelativeEichlerCohomologyClass.supIdemAddEquiv`: join idempotence `B ∨ B = B` promoted to an additive equivalence of relative quotients. **Proved.**
+- `RelativeEichlerCohomologyClass.supAssocAddEquiv` and `supInfAbsorbAddEquiv`: join associativity and absorption `B ∨ (B ∧ C) = B` promoted to additive equivalences of relative quotients. **Proved.**
+- `RelativeEichlerCohomologyClass.productToSup_of_eq_zero_iff`: fusion-kernel diagnostic; a pair of representatives fuses to zero exactly when their sum is a boundary allowed by the joined boundary condition. **Proved.**
+- `RelativeEichlerCohomologyClass.productToSup_of_eq_iff`: equality after quotient fusion is exactly relative cohomology of the summed representatives under the joined boundary condition. **Proved.**
+- `RelativeEichlerCohomologyClass.allAddEquivAbsolute`: quotient-level additive equivalence showing the unrestricted relative quotient `EichlerBoundaryCondition.all` is exactly the absolute Eichler cohomology quotient. This upgrades `relative_all_iff_cohomologous` from a relation theorem to a full additive equivalence. **Proved.**
+- `EichlerCohomologyInvariant` and `RelativeEichlerCohomologyInvariant`: additive cocycle invariants that kill absolute or allowed relative boundaries factor through the corresponding cohomology quotient. Absolute invariants induce relative invariants, and the relative lift agrees with the absolute lift after `toAbsolute`. This is the abstract hook for future parabolic/period-obstruction maps. **Proved.**
+- `RelativeEichlerCohomologyInvariant.restrictOfRefines` and `restrictOfRefines_lift_eq_lift_mapOfRefines`: invariants are functorial under boundary-condition refinement. An invariant for a coarser quotient restricts to any finer quotient, and its lift commutes with the refinement map. **Proved.**
+- `RelativeEichlerCohomologyInvariant.restrictOfRefines_refl` and `restrictOfRefines_trans`: invariant restriction is formally functorial; identity refinement is the identity on invariants, and composed refinements compose as expected. **Proved.**
+- `RelativeEichlerCohomologyInvariant.restrictOfRefines_lift_eq_lift_addEquivOfRefines` and `addEquivOfRefines_lift_eq`: mutually refined observer quotients preserve lifted invariant values, so equal cocycle-level invariants compute the same quantity after quotient equivalence. **Proved.**
+- `RelativeEichlerCohomologyInvariant.toAbsoluteAll` and `toAbsoluteAll_lift_eq_lift_ofAbsoluteAll`: an invariant on the unrestricted relative quotient is exactly an absolute boundary-killing invariant, with lifts compatible under `ofAbsoluteAll` / `allAddEquivAbsolute.symm`. **Proved.**
+- `RelativeEichlerCohomologyInvariant.pairOnInf` and `pairOnInf_lift`: two invariants for two different relative quotients combine into a product-valued invariant on the meet quotient, and the lifted invariant is the pair of the two projected lifts. **Proved.**
+- `RelativeEichlerCohomologyInvariant.pairOnInf_lift_of` and `pairOnInf_lift_infToProduct`: paired meet invariants have direct representative-level evaluation and factor through the canonical product observer map. **Proved.**
+- `RelativeEichlerCohomologyInvariant.pairOnInf_lift_eq_iff` and `pairOnInf_lift_eq_zero_iff`: product-valued meet invariants identify equality and vanishing componentwise after projection to the two observer quotients. **Proved.**
+- `RelativeEichlerCohomologyInvariant.ofSupBoundaryZero`, `glueOnSup`, and `glueOnSup_lift_left/right`: a cocycle-level invariant that kills both boundary conditions descends to the joined quotient; two relative invariants with the same cocycle-level map glue across quotient fusion. **Proved.**
+- `RelativeEichlerCohomologyInvariant.glueOnSup_lift_productToSup`: a glued join invariant evaluates quotient fusion as the sum of the two component lifted invariant values. **Proved.**
+- `RelativeEichlerCohomologyInvariant.glueOnSup_lift_of`, `glueOnSup_lift_of_eq_right`, `glueOnSup_lift_productToSup_of`, `glueOnSup_lift_productToSup_eq_iff`, and `glueOnSup_lift_productToSup_eq_zero_iff`: glued join invariants now have direct representative evaluation plus equality and vanishing tests after quotient fusion. **Proved.**
+- `heckeCochainOp_boundary_eq_boundary_heckeOp_of_slash_commute`: if `T_p` commutes with the coefficient slash action on a carrier, then it sends that carrier's Eichler boundary to the boundary of `T_p` applied to the carrier. **Proved.**
+- `BoundaryCarrierHeckeSlashCompatible`, `BoundaryClassHeckeSlashCompatible`, `EichlerCohomologous_of_heckeCochainOp_eq_of_boundary_slash_commute`, `EichlerRealizationPair.targets_cohomologous_of_source_cohomologous`, and `EichlerRealizationPair.target_class_eq_of_source_class_eq`: quotient-level well-definedness, showing realized Hecke target classes respect source cohomology classes whenever the source boundary class lies in the named slash-commuting interface. **Proved.**
+- `EichlerHeckeLift` and `EichlerHeckeLift.liftClass`: certificate-style absolute Hecke action criterion. Any analytic construction that selects cocycle targets matching `heckeCochainOp` and satisfies the boundary slash-compatibility interface automatically descends to an additive endomorphism of Eichler cohomology. **Proved.**
+- `EichlerHeckeLift.invariant_liftClass_intertwines`, `invariant_liftClass_fixed`, and `invariant_liftClass_zsmul`: absolute observer/eigenreadout descent. If a boundary-killing invariant intertwines the cocycle-level Hecke lift with an additive observable operator, fixed value, or integer eigenvalue, the same relation holds after quotient descent. **Proved.**
+- `addHomIterate`, `zsmulAddHom`, `addHomIterate_intertwines`, `addHomIterate_eq_of_eq`, `addHomIterate_eq_zero_of_eq_zero`, `EichlerHeckeLift.invariant_liftClass_iterate_intertwines`, `invariant_liftClass_iterate_fixed`, and `invariant_liftClass_iterate_zsmul`: finite-rollout absolute observer dynamics. One-step observable laws lift to every finite Hecke iterate, including fixed and integer-eigenvalue readouts. **Proved.**
+- `EichlerHeckeLift.invariant_liftClass_eq_of_lift_eq`, `invariant_liftClass_eq_zero_of_lift_eq_zero`, `invariant_liftClass_zsmul_eq_of_lift_eq`, and `invariant_liftClass_zsmul_eq_zero_of_lift_eq_zero`: absolute readout indistinguishability and readout kernels are stable under descended Hecke dynamics, including integer-eigenvalue readouts. **Proved.**
+- `EichlerHeckeLift.invariant_liftClass_iterate_eq_of_lift_eq` and `invariant_liftClass_iterate_eq_zero_of_lift_eq_zero`: absolute readout indistinguishability and readout kernels remain stable under every finite Hecke rollout. **Proved.**
+- `RelativeBoundaryCarrierHeckeCompatible`, `RelativeBoundaryClassHeckeCompatible`, `RelativeEichlerCohomologous_of_heckeCochainOp_eq_of_allowed_boundary`, and `EichlerRealizationPair.target_relative_class_eq_of_source_relative_class_eq`: relative/parabolic Hecke descent, showing realized Hecke targets are equal in the relative quotient whenever allowed boundary carriers stay allowed after `T_p` and satisfy the boundary slash-commutation interface. **Proved.**
+- `RelativeEichlerHeckeLift` and `RelativeEichlerHeckeLift.liftClass`: a certificate-style Hecke action criterion. Any analytic construction that selects cocycle targets matching `heckeCochainOp` and preserves allowed boundaries automatically descends to an additive endomorphism of relative Eichler cohomology. **Proved.**
+- `RelativeEichlerHeckeLift.invariant_liftClass_intertwines`, `invariant_liftClass_fixed`, and `invariant_liftClass_zsmul`: relative observer/eigenreadout descent. A cocycle-level observable law for a relative Hecke lift survives as the same observable law on the relative quotient. **Proved.**
+- `RelativeEichlerHeckeLift.invariant_liftClass_iterate_intertwines`, `invariant_liftClass_iterate_fixed`, and `invariant_liftClass_iterate_zsmul`: finite-rollout relative observer dynamics. One-step relative observable laws lift to every finite Hecke iterate, including fixed and integer-eigenvalue readouts. **Proved.**
+- `RelativeEichlerHeckeLift.invariant_liftClass_eq_of_lift_eq`, `invariant_liftClass_eq_zero_of_lift_eq_zero`, `invariant_liftClass_zsmul_eq_of_lift_eq`, and `invariant_liftClass_zsmul_eq_zero_of_lift_eq_zero`: relative readout indistinguishability and readout kernels are stable under descended Hecke dynamics, including integer-eigenvalue readouts. **Proved.**
+- `RelativeEichlerHeckeLift.invariant_liftClass_iterate_eq_of_lift_eq` and `invariant_liftClass_iterate_eq_zero_of_lift_eq_zero`: relative readout indistinguishability and readout kernels remain stable under every finite Hecke rollout. **Proved.**
+- `RelativeEichlerHeckeLift.ObserverSystem`, `ObserverSystem.lift_intertwines`, `iterate_intertwines`, `lift_eq_of_lift_eq`, `lift_eq_zero_of_lift_eq_zero`, `iterate_eq_of_lift_eq`, and `iterate_eq_zero_of_lift_eq_zero`: packaged relative observer systems bundle a boundary quotient, Hecke lift, readout invariant, observable dynamics, and the proof that readouts evolve correctly through finite rollouts. **Proved.**
+- `RelativeEichlerHeckeLift.EigenObserverSystem`, `EigenObserverSystem.toObserverSystem`, `lift_zsmul`, `iterate_zsmul`, `lift_eq_of_lift_eq`, `lift_eq_zero_of_lift_eq_zero`, `iterate_eq_of_lift_eq`, and `iterate_eq_zero_of_lift_eq_zero`: packaged spectral observer systems specialize the observer-system interface to integer eigenreadouts. **Proved.**
+- `ObserverSystem.restrictOfRefines`, `ObserverSystem.restrictOfRefines_lift_eq_lift_mapOfRefines`, `ObserverSystem.restrictOfRefines_lift_eq_lift_addEquivOfRefines`, `ObserverSystem.restrictOfRefines_iterate_intertwines`, `ObserverSystem.restrictOfRefines_lift_iterate_eq_lift_mapOfRefines_iterate`, `ObserverSystem.restrictOfRefines_lift_iterate_eq_lift_addEquivOfRefines_iterate`, `EigenObserverSystem.restrictOfRefines`, `EigenObserverSystem.restrictOfRefines_lift_eq_lift_mapOfRefines`, `EigenObserverSystem.restrictOfRefines_lift_eq_lift_addEquivOfRefines`, `EigenObserverSystem.restrictOfRefines_iterate_zsmul`, `EigenObserverSystem.restrictOfRefines_lift_iterate_eq_lift_mapOfRefines_iterate`, and `EigenObserverSystem.restrictOfRefines_lift_iterate_eq_lift_addEquivOfRefines_iterate`: packaged observers and eigenobservers pull back along boundary-condition refinements while preserving finite Hecke rollout laws and matching the original coarser observer after the canonical refinement map or mutual-refinement quotient equivalence. **Proved.**
+- `ObserverSystem.addEquivOfRefines_lift_eq`, `ObserverSystem.addEquivOfRefines_lift_iterate_eq`, `ObserverSystem.addEquivOfRefines_observable_iterate_eq`, `EigenObserverSystem.addEquivOfRefines_lift_eq`, `EigenObserverSystem.addEquivOfRefines_lift_iterate_eq`, and `EigenObserverSystem.addEquivOfRefines_zsmul_iterate_eq`: mutually refined packaged observers have equivalent readouts and equivalent finite Hecke rollouts under the induced quotient equivalence, including matching observable and spectral-side rollouts. **Proved.**
+- `zsmulAddHom_prod_iterate_apply`, `ObserverSystem.onInf`, `ObserverSystem.onSup`, `ObserverSystem.onInf_iterate_components`, `ObserverSystem.onSup_iterate_intertwines`, `EigenObserverSystem.onInf`, `EigenObserverSystem.onSup`, `EigenObserverSystem.onInf_iterate_zsmul_components`, and `EigenObserverSystem.onSup_iterate_zsmul`: packaged observer and eigenobserver systems now compose directly across meet/join boundary conditions, preserving finite-rollout component readouts, fused quotient readouts, and shared integer eigenlaws. **Proved.**
+- `RelativeEichlerHeckeLift.zeroOnlyAddEquivCocycle_liftClass` and `liftClass_ofZeroOnly`: on the finest `zeroOnly` quotient, a descended relative Hecke lift is exactly its raw cocycle-level map under the additive equivalence with `EichlerCocycle`. **Proved.**
+- `RelativeEichlerHeckeLift.mapOfRefines_liftClass`: naturality of descended relative Hecke maps with respect to boundary-condition refinement. If two comparable relative quotients use the same cocycle-level Hecke map, the refinement map commutes with the descended Hecke endomorphisms. **Proved.**
+- `RelativeEichlerHeckeLift.addEquivOfRefines_liftClass`: Hecke naturality for additive equivalences induced by mutual boundary-condition refinement. **Proved.**
+- `RelativeEichlerHeckeLift.onInf`, `onSup`, `infToProduct_liftClass_onInf`, and `productToSup_liftClass_onSup`: relative Hecke lift certificates combine over meet/join boundary conditions, and the descended Hecke maps commute with observer projection and quotient fusion. **Proved.**
+- `RelativeEichlerHeckeLift.mapOfRefines_liftClass_iterate`, `addEquivOfRefines_liftClass_iterate`, `infToProduct_liftClass_onInf_iterate`, and `productToSup_liftClass_onSup_iterate`: finite-rollout naturality for refinement maps, quotient equivalences, meet projection, and join fusion. **Proved.**
+- `prodMapAddHom`, `prodMapAddHom_iterate_apply`, `RelativeEichlerHeckeLift.pairOnInf_lift_liftClass_onInf`, `pairOnInf_liftClass_onInf_intertwines`, `pairOnInf_liftClass_onInf_zsmul`, `pairOnInf_liftClass_onInf_iterate_intertwines`, `pairOnInf_liftClass_onInf_iterate_zsmul`, `pairOnInf_lift_liftClass_onInf_iterate`, `pairOnInf_liftClass_onInf_iterate_intertwines_components`, `pairOnInf_liftClass_onInf_iterate_eq_of_lift_eq`, `pairOnInf_liftClass_onInf_iterate_eq_zero_of_lift_eq_zero`, `pairOnInf_liftClass_onInf_iterate_zsmul_eq_of_lift_eq`, and `pairOnInf_liftClass_onInf_iterate_zsmul_eq_zero_of_lift_eq_zero`: paired meet observers commute with combined meet Hecke dynamics through every finite rollout, with direct component-readout, componentwise observable-operator, shared integer-eigenvalue, indistinguishability, and kernel-stability laws. **Proved.**
+- `RelativeEichlerHeckeLift.glueOnSup_lift_productToSup_liftClass_onSup`, `glueOnSup_liftClass_onSup_intertwines`, `glueOnSup_liftClass_onSup_zsmul`, `glueOnSup_liftClass_onSup_iterate_intertwines`, `glueOnSup_liftClass_onSup_iterate_zsmul`, `glueOnSup_lift_productToSup_liftClass_onSup_iterate`, `glueOnSup_liftClass_onSup_iterate_eq_of_lift_eq`, `glueOnSup_liftClass_onSup_iterate_eq_zero_of_lift_eq_zero`, `glueOnSup_liftClass_onSup_iterate_zsmul_eq_of_lift_eq`, and `glueOnSup_liftClass_onSup_iterate_zsmul_eq_zero_of_lift_eq_zero`: glued join observers commute with quotient fusion and combined join Hecke dynamics through every finite rollout, including direct fused-class readout, observable-operator, integer-eigenvalue, indistinguishability, and kernel-stability descent. **Proved.**
+- `EichlerHeckeLift.toRelativeAll`, `toAbsolute_liftClass_toRelativeAll`, and `ofAbsoluteAll_liftClass`: the absolute Hecke lift and unrestricted relative Hecke lift commute under `allAddEquivAbsolute`, giving a formal commuting square between absolute and relative Hecke actions. **Proved.**
+- `EichlerRealizationPair.hecke_cocycle`: explicit interface for the analytic Eichler-integral/Manin equivariance theorem.
+- `heckeOp_period_polynomial`: `T_p` action on Eichler cocycles. **Proved from `EichlerRealizationPair.hecke_cocycle`;** the future first-principles work is to construct the concrete Eichler integral and prove that interface.
 
 ## What is not formalized
 
